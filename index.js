@@ -2,33 +2,25 @@ const form = document.getElementById("search-form");
 const input = document.getElementById("search-input");
 const result = document.getElementById("result");
 
-form.addEventListener("submit", async (e) => {
+form.addEventListener("submit", function (e) {
   e.preventDefault();
 
-  const word = input.value.trim();
+  let word = input.value;
 
-  if (!word) {
-    result.textContent = "Please enter a word.";
-    return;
-  }
-
-  try {
-    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
-
-    if (!res.ok) {
-      throw new Error("Word not found");
-    }
-
-    const data = await res.json();
-
-    const entry = data[0];
-
-    result.innerHTML = `
-      <h2>${entry.word}</h2>
-      <p><strong>Meaning:</strong> ${entry.meanings[0].definitions[0].definition}</p>
-    `;
-
-  } catch (error) {
-    result.textContent = "No definition found for that word.";
+  if (word === "") {
+    result.innerText = "enter a word";
+  } else {
+    fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + word)
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        result.innerHTML =
+          "<h2>" + data[0].word + "</h2>" +
+          "<p>" + data[0].meanings[0].definitions[0].definition + "</p>";
+      })
+      .catch(function () {
+        result.innerText = "word not found";
+      });
   }
 });
